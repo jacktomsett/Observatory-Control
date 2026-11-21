@@ -134,21 +134,61 @@ bool DataCamera::capture_image()
 		return false;
 	}
 }
-void DataCamera::cameraThreadFunction()
+/*void DataCamera::cameraThreadFunction()
 {
 
   while(shutdownRequest == false) {
     if(camera.isCameraPresent() == false) {
-      camera.checkConnection();
-      if (camera.isCameraPresent() == false) {
+	RCLCPP_INFO_STREAM(this->get_logger(),"isCameraPresent() == false, checking for camera");
+      int ret = camera.checkConnection();
+      if (ret != 0)
+      {
+	RCLCPP_ERROR_STREAM(this->get_logger(),"gphotoWrapper.checkConnection() exited with an error status");
+      }
+      else if (camera.isCameraPresent() == false) {
+	      RCLCPP_INFO_STREAM(this->get_logger(),"...no camera found");
             //If camera is not connected, we need to add a delay here to avoid a hot
             //loop in the situation where no camera is connected
         usleep(200);     //TODO: Decide whether this should be achieved with a ROS timer
       }
     } else if(eventQueue.size() == 0) {
           //Run keep alive command to check camera is still connected
+	RCLCPP_INFO_STREAM(this->get_logger(),"isCameraPresent() == true, running keep alive check");
       camera.checkConnection();
     } else {
+          //Create local copy of first event in queue
+      queueLock.lock();
+      currentEvent = eventQueue[0];
+      eventQueue.erase(eventQueue.begin());
+      queueLock.unlock();
+
+          //Perform event function
+      currentEvent->execute();
+      //Signal to any waiting processes that the event has finished executing
+      currentEvent->complete = true;     //TODO For some reason it is bad practice to directly modify class fields from outside of the class. It is supposed to be done via getter and settor functions. Also maybe this is better controlled by the execute function itself, maybe not (At first I thought not because I dont want the callback function doing anything while the execute function is still running). Either way I havent put any thought into it
+
+      //Delete the pointer to current event. It is wrapped in a mutex because certain callbacks (ones that dont create the event they are working with)
+      //need to create their own copy of the event pointer otherwise it might be deleted here before that callback can check the value of 'complete'
+      currentEventLock.lock();
+      currentEvent = nullptr;
+      currentEventLock.unlock();
+
+    }
+  }
+  RCLCPP_INFO_STREAM(this->get_logger(),
+    "Camera thread closing with " << eventQueue.size() << " events remaining in queue");
+}*/
+
+void DataCamera::cameraThreadFunction()
+{
+
+  while(shutdownRequest == false) {
+    if(camera.isCameraPresent() == false || eventQueue.size() == 0)
+    {
+      camera.checkConnection(false);
+    }
+    else
+    {
           //Create local copy of first event in queue
       queueLock.lock();
       currentEvent = eventQueue[0];

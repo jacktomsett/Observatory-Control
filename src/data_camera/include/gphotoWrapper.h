@@ -17,6 +17,7 @@ class gphotoWrapper
 	private:
 	Camera *camera;
 	GPContext *context;
+	GPContext *emptycontext;
 	CameraWidget *topLevelWidget;
 	std::string serialNumber;
 	bool cameraPresentFlag;
@@ -47,7 +48,7 @@ class gphotoWrapper
 		gphotoWrapper(DataCamera*);
 		~gphotoWrapper();
 		bool isCameraPresent();
-		int checkConnection();
+		void checkConnection(bool);
 		int getSettingValue(std::string parameter, std::string* value_ptr);
 		int setSettingValue(std::string parameter, std::string newValue);
 		int captureImage();

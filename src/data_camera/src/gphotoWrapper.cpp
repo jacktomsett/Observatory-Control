@@ -19,13 +19,14 @@ gphotoWrapper::gphotoWrapper(DataCamera* n_ptr)
 	context = gp_context_new();
 	gp_context_set_error_func(context,ctx_error_func,n_ptr);
 	gp_context_set_status_func(context, ctx_status_func, n_ptr);
+	emptycontext = gp_context_new();
 	topLevelWidget = NULL;
 	cameraPresentFlag = false;
 
 	//TODO: This class member might not be neccessary if all the logger is needed for is the status and error functions
 	node_ptr = n_ptr;
 
-	checkConnection();
+	checkConnection(false);
 	return;
 
 };
@@ -44,73 +45,77 @@ bool gphotoWrapper::isCameraPresent()
 	return cameraPresentFlag;
 }
 
-int gphotoWrapper::checkConnection()
+void gphotoWrapper::checkConnection(bool shouldLog)
 {
-	int retVal = 1;
 	int gphotoRet;
 	if(cameraPresentFlag == true)
 	{
 		//If camera is currently assumed to be connected, then attempt to retrieve a summary
 		//TODO: Would like for the class to hold a copy of the camera serial number and warn for any changes to it
 		CameraText summaryText;
-		gphotoRet = gp_camera_get_summary(camera,&summaryText,context);
-		if (gphotoRet == GP_ERROR_IO_USB_FIND || gphotoRet == GP_ERROR_IO_USB_CLAIM)
+		if (shouldLog)
 		{
-			std::cerr << "Camera connection lost" << std::endl;
-			cameraPresentFlag = false;
-			//gp_camera_free(camera);
-			retVal = 0;
-		}
-		else if(gphotoRet < GP_OK)
-		{
-			std::cerr << "Unexpected error when checking camera connection" << std::endl;
-			//TODO: Process error
+			gphotoRet = gp_camera_get_summary(camera,&summaryText,context);
 		}
 		else
 		{
-			retVal = 0;
+			gphotoRet = gp_camera_get_summary(camera,&summaryText,emptycontext);
 		}
+		if (gphotoRet == GP_ERROR_IO_USB_FIND || gphotoRet == GP_ERROR_IO_USB_CLAIM)
+		{
+			RCLCPP_INFO_STREAM(node_ptr->get_logger(),"Camera connection lost");
+			cameraPresentFlag = false;
+			gp_camera_exit(camera,context);
+			gp_camera_unref(camera);
+			camera = NULL;
+		}
+		else if(gphotoRet < GP_OK)
+		{
+			RCLCPP_ERROR_STREAM(node_ptr->get_logger(),"Unexpected error when checking camera connection");
+			RCLCPP_INFO_STREAM(node_ptr->get_logger(),"Camera disconnected");
+			cameraPresentFlag = false;
+			gp_camera_exit(camera,context);
+			gp_camera_unref(camera);
+			camera = NULL;
+		}
+
 
 	}
 	else
 	{
 		//If camera is currently assumed to be absent, attempt to init the class the camera connection
-		gphotoRet = gp_camera_init(camera, context);
+		gp_camera_new(&camera);
+		if(shouldLog)
+		{
+			gphotoRet = gp_camera_init(camera, context);
+			RCLCPP_INFO_STREAM(node_ptr->get_logger(),"gphotoRet = " << gphotoRet << " : " << gp_port_result_as_string(gphotoRet) );
+		}
+		else
+		{
+			gphotoRet = gp_camera_init(camera,emptycontext);
+		}
 		if (gphotoRet == GP_OK)
 		{
 			gphotoRet = gp_camera_get_config(camera,&topLevelWidget,context);
 			if (gphotoRet == GP_OK)
 			{
+				
 				cameraPresentFlag = true;
-				retVal = 0;
+				std::string make, model;
+				this->getSettingValue("manufacturer",&make);
+				this->getSettingValue("cameramodel",&model);
+				RCLCPP_INFO_STREAM(node_ptr->get_logger(),"Camera connected: " << make << " " << model);
 			}
 			else
 			{
-				std::cerr << "Failed to fetch summary of newly connected camera" << std::endl;
-				retVal = 1;
-				cameraPresentFlag = false;
-				//gp_camera_free(camera);
-
+				RCLCPP_ERROR_STREAM(node_ptr->get_logger(),"Failed to fetch summary of newly connected camera");
+				gp_camera_exit(camera,context);
+				gp_camera_unref(camera);
+				camera = NULL;
 			}
-
-		}
-		
-	
-		//else if (gphotoRet == GP_ERROR_IO_USB_FIND || gphotoRet == GP_ERROR_IO_USB_CLAIM)
-		else if (gphotoRet < 0) //FIXME, currently this is returning a value of -105 which isnt defined in the gphoto library. Investigate
-		{
-			cameraPresentFlag = false;
-			retVal = 0;
-		}
-		else
-		{
-			cameraPresentFlag = false;
-			retVal = 1;
-			std::cerr << "Unexpected error whilst checking camera connection" << std::endl;
-			//TODO: Process error
 		}
 	}
-	return retVal;
+	return;
 };
 
 
