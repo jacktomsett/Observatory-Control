@@ -43,7 +43,7 @@ private:
   std::mutex currentEventLock;
 
         //libgphoto variables and functions
-  gphotoWrapper camera;
+	std::shared_ptr<i_gphotoWrapper> camera;
   Camera *cameraHandle;
   //GPContext *context;           //Main context which reports to ROS info and error streams
   //GPContext *emptyContext;          //Empty context with no error reporting. Used when no camera is connected and we are poling to detect one

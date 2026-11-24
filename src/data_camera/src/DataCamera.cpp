@@ -4,15 +4,14 @@
 #include "gphoto2-port-result.h"
 
 DataCamera::DataCamera()
-: Node("data_camera"),
-	camera(this)
+: Node("data_camera")
 {
     //Initialise variables
   shutdownRequest = false;
   currentSequenceId = "";
   currentSequenceSuccesses = 0;
   currentSequenceFails = 0;
-
+	camera = std::make_shared<gphotoWrapper>(this);
 
     //Initialise publishers
   eventpublisher = this->create_publisher<interfaces::msg::Event>("camera_events", 10);   //TODO: Not currently doing anything with this. At a minimum I would suggets that every service callback reports to this
@@ -97,7 +96,7 @@ bool DataCamera::get_setting_value(std::string param, std::string* value_ptr, st
 {
 	//TODO: This seems unelegent. Perhaps there is a way to automatically expose the wrappers api to the node class
 	*error_string_ptr = "ERROR PARSING NOT REIMPLEMENTED YET";
-	int ret = camera.getSettingValue(param,value_ptr);
+	int ret = camera->getSettingValue(param,value_ptr);
 	if (ret == 0)
 	{
 		return true;
@@ -111,7 +110,7 @@ bool DataCamera::get_setting_value(std::string param, std::string* value_ptr, st
 bool DataCamera::set_setting_value(std::string param, std::string value, std::string* error_string_ptr)
 {
 	*error_string_ptr = "ERROR PARSING NOT REIMPLEMENTED YET";
-	int ret = camera.setSettingValue(param,value);
+	int ret = camera->setSettingValue(param,value);
 	if (ret == 0)
 	{
 		return true;
@@ -124,7 +123,7 @@ bool DataCamera::set_setting_value(std::string param, std::string value, std::st
 
 bool DataCamera::capture_image()
 {
-	int ret = camera.captureImage();
+	int ret = camera->captureImage();
 	if (ret == 1)
 	{
 		return true;
@@ -183,9 +182,9 @@ void DataCamera::cameraThreadFunction()
 {
 
   while(shutdownRequest == false) {
-    if(camera.isCameraPresent() == false || eventQueue.size() == 0)
+    if(camera->isCameraPresent() == false || eventQueue.size() == 0)
     {
-      camera.checkConnection(false);
+      camera->checkConnection(false);
     }
     else
     {
@@ -294,7 +293,7 @@ void DataCamera::battery_callback(
   response->value = 0;
   response->description = "";
 
-  if(camera.isCameraPresent() == true) {
+  if(camera->isCameraPresent() == true) {
     //Create event
     auto eventptr = std::make_shared<batteryRequest>(1, response, this);
     //Insert event request into queue
@@ -322,7 +321,7 @@ void DataCamera::getiso_callback(
   response->status = false;
   response->value = 0;
   response->description = "";
-  if(camera.isCameraPresent() == true) {
+  if(camera->isCameraPresent() == true) {
     //Create event
     auto eventptr = std::make_shared<getIsoRequest>(1, response, this);
     //Insert event request into queue
@@ -349,7 +348,7 @@ void DataCamera::setiso_callback(
   RCLCPP_INFO_STREAM(this->get_logger(), "Received demand for iso setting: " << request->demand);
   response->status = false;
   response->description = "";
-  if(camera.isCameraPresent() == true) {
+  if(camera->isCameraPresent() == true) {
     //Create event
     auto eventptr = std::make_shared<setIsoRequest>(1, request, response, this);
     //Insert event request into queue
@@ -378,7 +377,7 @@ void DataCamera::getqual_callback(
   response->status = false;
   response->value = "";
   response->description = "";
-  if(camera.isCameraPresent() == true) {
+  if(camera->isCameraPresent() == true) {
     //Create event
     auto eventptr = std::make_shared<getImgQualityRequest>(1, response, this);
     //Insert event request into queue
@@ -405,7 +404,7 @@ void DataCamera::setqual_callback(
     "Received demand for image quality setting: " << request->demand);
   response->status = false;
   response->description = "";
-  if(camera.isCameraPresent() == true) {
+  if(camera->isCameraPresent() == true) {
     //Create event
     auto eventptr = std::make_shared<setImgQualityRequest>(1, request, response, this);
     //Insert event request into queue
@@ -432,7 +431,7 @@ void DataCamera::getfnumber_callback(
   response->status = false;
   response->value = "";
   response->description = "";
-  if(camera.isCameraPresent() == true) {
+  if(camera->isCameraPresent() == true) {
     //Create event
     auto eventptr = std::make_shared<getFNumberRequest>(1, response, this);
     //Insert event request into queue
@@ -459,7 +458,7 @@ void DataCamera::setfnumber_callback(
     "Received demand for f-number setting: " << request->demand);
   response->status = false;
   response->description = "";
-  if(camera.isCameraPresent() == true) {
+  if(camera->isCameraPresent() == true) {
     //Create event
     auto eventptr = std::make_shared<setFNumberRequest>(1, request, response, this);
     //Insert event request into queue
@@ -486,7 +485,7 @@ void DataCamera::getexposure_callback(
   response->status = false;
   response->value = "";
   response->description = "";
-  if(camera.isCameraPresent() == true) {
+  if(camera->isCameraPresent() == true) {
     //Create event
     auto eventptr = std::make_shared<getExposureRequest>(1, response, this);
     //Insert event request into queue
@@ -513,7 +512,7 @@ void DataCamera::setexposure_callback(
     "Received demand for exposure setting: " << request->demand);
   response->status = false;
   response->description = "";
-  if(camera.isCameraPresent() == true) {
+  if(camera->isCameraPresent() == true) {
     //Create event
     auto eventptr = std::make_shared<setExposureRequest>(1, request, response, this);
     //Insert event request into queue
@@ -540,7 +539,7 @@ void DataCamera::getfocusmode_callback(
   response->status = false;
   response->value = "";
   response->description = "";
-  if(camera.isCameraPresent() == true) {
+  if(camera->isCameraPresent() == true) {
     //Create event
     auto eventptr = std::make_shared<getFocusModeRequest>(1, response, this);
     //Insert event request into queue
@@ -567,7 +566,7 @@ void DataCamera::setfocusmode_callback(
     "Received demand for focus mode setting: " << request->demand);
   response->status = false;
   response->description = "";
-  if(camera.isCameraPresent() == true) {
+  if(camera->isCameraPresent() == true) {
     //Create event
     auto eventptr = std::make_shared<setFocusModeRequest>(1, request, response, this);
     //Insert event request into queue
