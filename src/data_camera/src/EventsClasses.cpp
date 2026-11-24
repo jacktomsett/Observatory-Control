@@ -1,22 +1,24 @@
 #include "EventsClasses.h"
-#include "DataCamera.h"
+
 #include <chrono>
 #include <format>
 
+#include "DataCamera.h"
+
 EventRequest::EventRequest()
-:priority(3),
+: priority(3),
   timestamp(std::format("{:%FT%TZ}", std::chrono::system_clock::now())),
   complete(false),
   cameranode(nullptr)
-{}
+{
+}
 
 EventRequest::EventRequest(int p, DataCamera * node)
-:priority(p),
+: priority(p),
   timestamp(std::format("{:%FT%TZ}", std::chrono::system_clock::now())),
   complete(false),
   cameranode(node)
 {
-
 }
 
 EventRequest::~EventRequest() {}
@@ -24,7 +26,9 @@ bool EventRequest::operator<(const EventRequest & b)
 {
   bool result;
   if (b.priority == this->priority) {
-    result = (this->timestamp < b.timestamp); //This is definitely the right way round, I have tested it. Dont change it
+    result =
+      (this->timestamp <
+       b.timestamp);  //This is definitely the right way round, I have tested it. Dont change it
   } else {
     result = (this->priority) < b.priority;
   }
@@ -32,8 +36,7 @@ bool EventRequest::operator<(const EventRequest & b)
 }
 
 batteryRequest::batteryRequest(
-  int p, std::shared_ptr<interfaces::srv::IntStatus::Response> res,
-  DataCamera * node)
+  int p, std::shared_ptr<interfaces::srv::IntStatus::Response> res, DataCamera * node)
 {
   priority = p;
   timestamp = std::format("{:%FT%TZ}", std::chrono::system_clock::now());
@@ -46,11 +49,11 @@ batteryRequest::~batteryRequest() {}
 
 void batteryRequest::execute()
 {
-	std::string batteryValue;
+  std::string batteryValue;
   std::string error = "";
   bool retval = cameranode->get_setting_value("batterylevel", &batteryValue, &error);
   if (retval == true) {
-    batteryValue.pop_back();   //Remove percent sign
+    batteryValue.pop_back();  //Remove percent sign
     response->value = std::stoi(batteryValue);
     response->description = "";
     response->status = true;
@@ -76,7 +79,7 @@ getIsoRequest::~getIsoRequest() {}
 
 void getIsoRequest::execute()
 {
-	std::string isoSettingValue;
+  std::string isoSettingValue;
   std::string error = "";
   bool retval = cameranode->get_setting_value("iso", &isoSettingValue, &error);
   if (retval == true) {
@@ -109,19 +112,17 @@ void setIsoRequest::execute()
   std::string error;
   bool retVal = cameranode->set_setting_value("iso", std::to_string(request->demand), &error);
 
-  if( (retVal == true)) {
+  if ((retVal == true)) {
     response->status = true;
     response->description = "";
   } else {
     response->status = false;
     response->description = error;
   }
-
 }
 
 getImgQualityRequest::getImgQualityRequest(
-  int p,
-  std::shared_ptr<interfaces::srv::StringStatus::Response> res, DataCamera * node)
+  int p, std::shared_ptr<interfaces::srv::StringStatus::Response> res, DataCamera * node)
 {
   priority = p;
   timestamp = std::format("{:%FT%TZ}", std::chrono::system_clock::now());
@@ -134,7 +135,7 @@ getImgQualityRequest::~getImgQualityRequest() {}
 
 void getImgQualityRequest::execute()
 {
-	std::string qualitySettingValue;
+  std::string qualitySettingValue;
   std::string error = "";
   bool retval = cameranode->get_setting_value("imagequality", &qualitySettingValue, &error);
   if (retval == true) {
@@ -150,8 +151,7 @@ void getImgQualityRequest::execute()
 }
 
 setImgQualityRequest::setImgQualityRequest(
-  int p,
-  std::shared_ptr<interfaces::srv::StringRequest::Request> req,
+  int p, std::shared_ptr<interfaces::srv::StringRequest::Request> req,
   std::shared_ptr<interfaces::srv::StringRequest::Response> res, DataCamera * node)
 {
   priority = p;
@@ -168,7 +168,7 @@ void setImgQualityRequest::execute()
   std::string error;
   bool retVal = cameranode->set_setting_value("imagequality", request->demand, &error);
 
-  if( (retVal == true)) {
+  if ((retVal == true)) {
     response->status = true;
     response->description = "";
   } else {
@@ -178,8 +178,7 @@ void setImgQualityRequest::execute()
 }
 
 getFNumberRequest::getFNumberRequest(
-  int p,
-  std::shared_ptr<interfaces::srv::StringStatus::Response> res, DataCamera * node)
+  int p, std::shared_ptr<interfaces::srv::StringStatus::Response> res, DataCamera * node)
 {
   priority = p;
   timestamp = std::format("{:%FT%TZ}", std::chrono::system_clock::now());
@@ -192,7 +191,7 @@ getFNumberRequest::~getFNumberRequest() {}
 
 void getFNumberRequest::execute()
 {
-	std::string fNumberSettingValue;
+  std::string fNumberSettingValue;
   std::string error = "";
   bool retval = cameranode->get_setting_value("f-number", &fNumberSettingValue, &error);
   if (retval == true) {
@@ -208,8 +207,7 @@ void getFNumberRequest::execute()
 }
 
 setFNumberRequest::setFNumberRequest(
-  int p,
-  std::shared_ptr<interfaces::srv::StringRequest::Request> req,
+  int p, std::shared_ptr<interfaces::srv::StringRequest::Request> req,
   std::shared_ptr<interfaces::srv::StringRequest::Response> res, DataCamera * node)
 {
   priority = p;
@@ -226,7 +224,7 @@ void setFNumberRequest::execute()
   std::string error;
   bool retVal = cameranode->set_setting_value("f-number", request->demand, &error);
 
-  if( (retVal == true)) {
+  if ((retVal == true)) {
     response->status = true;
     response->description = "";
   } else {
@@ -236,8 +234,7 @@ void setFNumberRequest::execute()
 }
 
 getExposureRequest::getExposureRequest(
-  int p,
-  std::shared_ptr<interfaces::srv::StringStatus::Response> res, DataCamera * node)
+  int p, std::shared_ptr<interfaces::srv::StringStatus::Response> res, DataCamera * node)
 {
   priority = p;
   timestamp = std::format("{:%FT%TZ}", std::chrono::system_clock::now());
@@ -266,8 +263,7 @@ void getExposureRequest::execute()
 }
 
 setExposureRequest::setExposureRequest(
-  int p,
-  std::shared_ptr<interfaces::srv::StringRequest::Request> req,
+  int p, std::shared_ptr<interfaces::srv::StringRequest::Request> req,
   std::shared_ptr<interfaces::srv::StringRequest::Response> res, DataCamera * node)
 {
   priority = p;
@@ -284,7 +280,7 @@ void setExposureRequest::execute()
   std::string error;
   bool retVal = cameranode->set_setting_value("shutterspeed", request->demand, &error);
 
-  if( (retVal == true)) {
+  if ((retVal == true)) {
     response->status = true;
     response->description = "";
   } else {
@@ -294,8 +290,7 @@ void setExposureRequest::execute()
 }
 
 getFocusModeRequest::getFocusModeRequest(
-  int p,
-  std::shared_ptr<interfaces::srv::StringStatus::Response> res, DataCamera * node)
+  int p, std::shared_ptr<interfaces::srv::StringStatus::Response> res, DataCamera * node)
 {
   priority = p;
   timestamp = std::format("{:%FT%TZ}", std::chrono::system_clock::now());
@@ -308,7 +303,7 @@ getFocusModeRequest::~getFocusModeRequest() {}
 
 void getFocusModeRequest::execute()
 {
-	std::string  focusModeSettingValue;
+  std::string focusModeSettingValue;
   std::string error = "";
   bool retval = cameranode->get_setting_value("focusmode", &focusModeSettingValue, &error);
   if (retval == true) {
@@ -324,8 +319,7 @@ void getFocusModeRequest::execute()
 }
 
 setFocusModeRequest::setFocusModeRequest(
-  int p,
-  std::shared_ptr<interfaces::srv::StringRequest::Request> req,
+  int p, std::shared_ptr<interfaces::srv::StringRequest::Request> req,
   std::shared_ptr<interfaces::srv::StringRequest::Response> res, DataCamera * node)
 {
   priority = p;
@@ -339,7 +333,7 @@ setFocusModeRequest::~setFocusModeRequest() {}
 
 void setFocusModeRequest::execute()
 {
-	/*
+  /*
   //This one is a little different. Nikon cameras will only let you change focus mode if you are in liveview mode
   std::string error;
   bool liveviewsetting = true;
@@ -358,7 +352,6 @@ void setFocusModeRequest::execute()
     response->description = error;
   }
   */
-
 }
 
 sequencePhotoRequest::sequencePhotoRequest(
@@ -374,14 +367,14 @@ sequencePhotoRequest::sequencePhotoRequest(
   cameranode = node;
 }
 
-sequencePhotoRequest::~sequencePhotoRequest()
-{
-}
+sequencePhotoRequest::~sequencePhotoRequest() {}
 
 void sequencePhotoRequest::execute()
 {
   //Fetch goal and feedback. //TODO: This is copied from previous iteration (and ultimately before that the ROS2 tutorial), I want to understand exactly what it is doing a bit better
-  const auto goal = goalHandle->get_goal();//Also while doing addressing the above comment, decide whether it would be better to generate these pointers in the generateSequence class and pass them to each of the photoRequest class objects
+  const auto goal =
+    goalHandle
+      ->get_goal();  //Also while doing addressing the above comment, decide whether it would be better to generate these pointers in the generateSequence class and pass them to each of the photoRequest class objects
   auto feedback = std::make_shared<interfaces::action::Sequence::Feedback>();
 
   bool ret = cameranode->capture_image();
@@ -399,7 +392,7 @@ void sequencePhotoRequest::execute()
   goalHandle->publish_feedback(feedback);
 
   //Check if goal is complete
-  if(cameranode->currentSequencePhotoNumber == goal->length) {
+  if (cameranode->currentSequencePhotoNumber == goal->length) {
     cameranode->currentSequenceId = "";
     cameranode->currentSequencePhotoNumber = 0;
     cameranode->currentSequenceSuccesses = 0;
@@ -415,8 +408,7 @@ void sequencePhotoRequest::execute()
 }
 
 generateSequence::generateSequence(
-  int p,
-  const std::shared_ptr<rclcpp_action::ServerGoalHandle<interfaces::action::Sequence>> gh,
+  int p, const std::shared_ptr<rclcpp_action::ServerGoalHandle<interfaces::action::Sequence>> gh,
   DataCamera * node)
 {
   priority = p;
