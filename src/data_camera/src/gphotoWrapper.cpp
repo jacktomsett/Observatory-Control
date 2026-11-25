@@ -12,7 +12,6 @@
 #include <vector>
 
 #include "DataCamera.h"
-#include "gphoto2/gphoto2.h"
 
 gphotoWrapper::gphotoWrapper(DataCamera * n_ptr)
 {
@@ -129,8 +128,6 @@ int gphotoWrapper::getSettingValue(std::string parameter, std::string * value_pt
   }
 
   //Variable to store result
-  char * val;
-  char * str;
   switch (widgetType) {
     case GP_WIDGET_TEXT:
       ret = getTextConfig(widget, value_ptr);
@@ -166,6 +163,19 @@ int gphotoWrapper::getSettingValue(std::string parameter, std::string * value_pt
       std::cout << "Widget Type Not Implemented Yet" << std::endl;
       ret = 1;
       break;
+
+    case GP_WIDGET_SECTION:
+      //ret = getSectionConfig(widget, &val);
+      std::cout << "Widget Type Not Implemented Yet" << std::endl;
+      ret = 1;
+      break;
+
+    case GP_WIDGET_WINDOW:
+      //ret = getWindowConfig(widget, &val);
+      std::cout << "Widget Type Not Implemented Yet" << std::endl;
+      ret = 1;
+      break;
+
   }
   if (ret != GP_OK) {
     //Process Error Here
