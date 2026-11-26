@@ -1,7 +1,6 @@
 #include "DataCamera.h"
 
 #include "EventsClasses.h"
-#include "gphoto2-port-result.h"
 #include "gphotoWrapper.h"
 
 DataCamera::DataCamera() : Node("data_camera")
@@ -274,6 +273,9 @@ void DataCamera::battery_callback(
   const std::shared_ptr<interfaces::srv::IntStatus::Request> request,
   std::shared_ptr<interfaces::srv::IntStatus::Response> response)
 {
+  //Service request message is unused
+  (void)request;
+
   RCLCPP_INFO_STREAM(this->get_logger(), "Received request for battery status");
   //Initialise response status
   response->status = false;
@@ -304,6 +306,9 @@ void DataCamera::getiso_callback(
   const std::shared_ptr<interfaces::srv::IntStatus::Request> request,
   std::shared_ptr<interfaces::srv::IntStatus::Response> response)
 {
+  //Service request message is unused
+  (void)request;
+
   RCLCPP_INFO_STREAM(this->get_logger(), "Received request for iso setting");
   response->status = false;
   response->value = 0;
@@ -359,6 +364,9 @@ void DataCamera::getqual_callback(
   const std::shared_ptr<interfaces::srv::StringStatus::Request> request,
   std::shared_ptr<interfaces::srv::StringStatus::Response> response)
 {
+  //Service request message is unused
+  (void)request;
+
   RCLCPP_INFO_STREAM(this->get_logger(), "Received request for image quality setting");
   response->status = false;
   response->value = "";
@@ -415,6 +423,9 @@ void DataCamera::getfnumber_callback(
   const std::shared_ptr<interfaces::srv::StringStatus::Request> request,
   std::shared_ptr<interfaces::srv::StringStatus::Response> response)
 {
+  //Service request message is unused
+  (void)request;
+
   RCLCPP_INFO_STREAM(this->get_logger(), "Received request for f-number setting");
   response->status = false;
   response->value = "";
@@ -471,6 +482,9 @@ void DataCamera::getexposure_callback(
   const std::shared_ptr<interfaces::srv::StringStatus::Request> request,
   std::shared_ptr<interfaces::srv::StringStatus::Response> response)
 {
+  //Service request message is unused
+  (void)request;
+
   RCLCPP_INFO_STREAM(this->get_logger(), "Received request for exposure setting");
   response->status = false;
   response->value = "";
@@ -527,6 +541,9 @@ void DataCamera::getfocusmode_callback(
   const std::shared_ptr<interfaces::srv::StringStatus::Request> request,
   std::shared_ptr<interfaces::srv::StringStatus::Response> response)
 {
+  //Service request message is unused
+  (void)request;
+
   RCLCPP_INFO_STREAM(this->get_logger(), "Received request for focus mode setting");
   response->status = false;
   response->value = "";
